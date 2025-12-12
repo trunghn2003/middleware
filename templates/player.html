@@ -4,64 +4,54 @@
     <meta charset="utf-8">
     <title>{{.Title}}</title>
 
-    <!-- Twitter Player Card chuẩn 2025 – X hiện video to nhất có thể -->
+    <!-- Twitter Player Card - BẮT BUỘC -->
     <meta name="twitter:card" content="player">
-    <meta name="twitter:site" content="@trunghn2003hehe"> <!-- đổi thành @ thật của bạn -->
+    <meta name="twitter:site" content="@trunghn2003hehe">
     <meta name="twitter:title" content="{{.Title}}">
     <meta name="twitter:description" content="{{.Description}}">
     <meta name="twitter:image" content="{{.ThumbURL}}">
-
-    <!-- Kích thước chuẩn TikTok dọc 9:16 – X hiện to gần full màn hình -->
-    <meta name="twitter:player" content="{{.PlayerURL}}?embed=1&autoplay=1">
+    
+    <!-- Player iframe URL -->
+    <meta name="twitter:player" content="{{.PlayerURL}}">
     <meta name="twitter:player:width" content="720">
     <meta name="twitter:player:height" content="1280">
+    
+    <!-- Stream trỏ đến file video thật -->
     <meta name="twitter:player:stream" content="{{.VideoURL}}">
     <meta name="twitter:player:stream:content_type" content="video/mp4">
 
-    <!-- Tăng tương tác: khi bấm vào video thì mới redirect -->
-    <script>
-        // Nếu player được load như embed (ví dụ twitter card) với ?embed=1
-        // thì cho autoplay muted. Nếu load normal thì lần bấm đầu play,
-        // lần bấm tiếp redirect.
-        document.addEventListener("DOMContentLoaded", function() {
-            const video = document.querySelector("video");
-            if (!video) return;
-            video.muted = true;
-            video.loop = true;
-            video.playsInline = true;
-
-            const params = new URLSearchParams(location.search || '');
-            const isEmbed = params.has('embed');
-            const wantsAutoplay = params.get('autoplay') === '1';
-            if (isEmbed && wantsAutoplay) {
-                video.autoplay = true;
-                video.play().catch(() => {});
-                // still allow click to redirect after playing
-                video.addEventListener('click', function() {
-                    window.location.href = "{{.RedirectURL}}";
-                });
-                return;
-            }
-
-            video.addEventListener("click", function() {
-                if (video.paused) {
-                    video.play().catch(() => {});
-                    return;
-                }
-                window.location.href = "{{.RedirectURL}}";
-            });
-        });
-    </script>
+    <!-- Open Graph cho các platform khác -->
+    <meta property="og:type" content="video.other">
+    <meta property="og:title" content="{{.Title}}">
+    <meta property="og:description" content="{{.Description}}">
+    <meta property="og:image" content="{{.ThumbURL}}">
+    <meta property="og:url" content="{{.PlayerURL}}">
+    
+    <!-- og:video trỏ đến trang player -->
+    <meta property="og:video" content="{{.PlayerURL}}">
+    <meta property="og:video:secure_url" content="{{.PlayerURL}}">
+    <meta property="og:video:type" content="text/html">
+    <meta property="og:video:width" content="720">
+    <meta property="og:video:height" content="1280">
 
     <style>
-        body, html { margin:0; padding:0; background:#000; overflow:hidden; }
-        video { width:100%; height:100vh; object-fit:cover; }
+        body,html{margin:0;padding:0;background:#000;height:100%;overflow:hidden}
+        video{width:100%;height:100vh;object-fit:cover}
     </style>
 </head>
 <body>
-    <video poster="{{.ThumbURL}}" playsinline>
+    <video id="v" poster="{{.ThumbURL}}" playsinline autoplay muted loop>
         <source src="{{.VideoURL}}" type="video/mp4">
-        Trình duyệt không hỗ trợ video.
     </video>
+
+    <script>
+        const v = document.getElementById('v');
+        v.play().catch(()=>{});
+
+        document.body.onclick = () => {
+            if (v.paused) v.play();
+            else window.location.href = "{{.RedirectURL}}";
+        };
+    </script>
 </body>
 </html>

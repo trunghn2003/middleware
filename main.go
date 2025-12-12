@@ -82,6 +82,7 @@ func main() {
 			ThumbURL    string
 			PlayerURL   string // dùng trực tiếp trong template
 			RedirectURL string
+			Autoplay    bool
 			Delay       int
 		}{
 			Title:       "Deal HOT TikTok Shop hôm nay!",
@@ -90,6 +91,7 @@ func main() {
 			ThumbURL:    thumbURL,
 			PlayerURL:   playerURL,
 			RedirectURL: link.Destination,
+			Autoplay:    c.Query("embed") != "" && c.Query("autoplay") == "1",
 			Delay:       2000,
 		}
 

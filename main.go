@@ -71,7 +71,7 @@ func main() {
 		videoURL := fmt.Sprintf("%s/static/video/%s", host, link.Video)
 		thumbURL := videoURL
 		if link.Thumb != "" {
-			thumbURL = fmt.Sprintf("%s/static/thumb/%s", host, link.Thumb)
+			// thumbURL = fmt.Sprintf("%s/static/thumb/%s", host, link.Thumb)
 		}
 		playerURL := fmt.Sprintf("%s/v/%s", host, slug) // URL trang hiện tại
 

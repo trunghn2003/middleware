@@ -12,7 +12,7 @@
     <meta name="twitter:image" content="{{.ThumbURL}}">
 
     <!-- Kích thước chuẩn TikTok dọc 9:16 – X hiện to gần full màn hình -->
-    <meta name="twitter:player" content="{{.PlayerURL}}?embed=1">
+    <meta name="twitter:player" content="{{.PlayerURL}}?embed=1&autoplay=1">
     <meta name="twitter:player:width" content="720">
     <meta name="twitter:player:height" content="1280">
     <meta name="twitter:player:stream" content="{{.VideoURL}}">
@@ -30,8 +30,10 @@
             video.loop = true;
             video.playsInline = true;
 
-            const isEmbed = (location.search || '').includes('embed=1');
-            if (isEmbed) {
+            const params = new URLSearchParams(location.search || '');
+            const isEmbed = params.has('embed');
+            const wantsAutoplay = params.get('autoplay') === '1';
+            if (isEmbed && wantsAutoplay) {
                 video.autoplay = true;
                 video.play().catch(() => {});
                 // still allow click to redirect after playing

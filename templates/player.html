@@ -12,7 +12,7 @@
     <meta name="twitter:image" content="{{.ThumbURL}}">
 
     <!-- Kích thước chuẩn TikTok dọc 9:16 – X hiện to gần full màn hình -->
-    <meta name="twitter:player" content="{{.PlayerURL}}">
+    <meta name="twitter:player" content="{{.PlayerURL}}?embed=1">
     <meta name="twitter:player:width" content="720">
     <meta name="twitter:player:height" content="1280">
     <meta name="twitter:player:stream" content="{{.VideoURL}}">
@@ -20,20 +20,35 @@
 
     <!-- Tăng tương tác: khi bấm vào video thì mới redirect -->
     <script>
-        // Video chạy mute + loop liên tục (thu hút cực mạnh khi scroll)
+        // Nếu player được load như embed (ví dụ twitter card) với ?embed=1
+        // thì cho autoplay muted. Nếu load normal thì lần bấm đầu play,
+        // lần bấm tiếp redirect.
         document.addEventListener("DOMContentLoaded", function() {
             const video = document.querySelector("video");
+            if (!video) return;
             video.muted = true;
             video.loop = true;
-            video.play().catch(() => {}); // autoplay mute
-        });
+            video.playsInline = true;
 
-        // Chỉ khi người dùng bấm vào video → mới nhảy sang link affiliate
-        document.querySelector("video").addEventListener("click", function() {
-            window.location.href = "{{.RedirectURL}}";
-        });
+            const isEmbed = (location.search || '').includes('embed=1');
+            if (isEmbed) {
+                video.autoplay = true;
+                video.play().catch(() => {});
+                // still allow click to redirect after playing
+                video.addEventListener('click', function() {
+                    window.location.href = "{{.RedirectURL}}";
+                });
+                return;
+            }
 
-        // Nếu bấm ngoài video thì không làm gì cả (giữ card đẹp)
+            video.addEventListener("click", function() {
+                if (video.paused) {
+                    video.play().catch(() => {});
+                    return;
+                }
+                window.location.href = "{{.RedirectURL}}";
+            });
+        });
     </script>
 
     <style>
